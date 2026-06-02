@@ -56,7 +56,7 @@ ZIP_PASSWORD=your-zip-password-here
 ```
 
 
-Copy `config.example.psd1` to `config.psd1` and update for your environment:
+Copy `config.psd1.example` to `config.psd1` and update for your environment:
 
 ```powershell
 @{
