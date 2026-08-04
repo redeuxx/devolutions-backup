@@ -62,20 +62,23 @@ if (!(Test-Path $sevenZipPath)) {
 }
 
 # Create password-protected .7z archive with header encryption
-& $sevenZipPath a -t7z "-p$zipPassword" -mhe=on "$zipOutputPath" "$pathToExportedFolder\*"
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "Archive created successfully: $zipOutputPath"
-} else {
+& $sevenZipPath a -t7z "-p$zipPassword" -mhe=on -bso0 -bd "$zipOutputPath" "$pathToExportedFolder\*"
+$zipOk = ($LASTEXITCODE -eq 0)
+if (-not $zipOk) {
     Write-Warning "7-Zip exited with code $LASTEXITCODE - .7z archive may be incomplete."
 }
 
 # Create self-extracting archive
-& $sevenZipPath a -t7z -sfx "-p$zipPassword" -mhe=on "$sfxOutputPath" "$pathToExportedFolder\*"
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "Archive created successfully: $sfxOutputPath"
-} else {
+& $sevenZipPath a -t7z -sfx "-p$zipPassword" -mhe=on -bso0 -bd "$sfxOutputPath" "$pathToExportedFolder\*"
+$sfxOk = ($LASTEXITCODE -eq 0)
+if (-not $sfxOk) {
     Write-Warning "7-Zip exited with code $LASTEXITCODE - SFX archive may be incomplete."
 }
+
+# Summary
+Write-Host "Archive summary:"
+Write-Host "  $zipOutputPath - $(if ($zipOk) { 'created' } else { 'FAILED' })"
+Write-Host "  $sfxOutputPath - $(if ($sfxOk) { 'created' } else { 'FAILED' })"
 
 # Always clean up the export folder regardless of result
 Write-Host "Cleaning up exported files..."
